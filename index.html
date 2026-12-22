@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WORM Builder — SPYDE</title>
+<style>
+:root { --bg:#0a0a0a; --panel:#111; --border:#222; --red:#e11d2e; --red-soft:#ff4757; --green:#00c853; --blue:#0088ff; --text:#f0f0f0; --muted:#888; --code-bg:#0d0d0d; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Segoe UI', Tahoma, sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+header { background:linear-gradient(90deg, #1a0b0e, #2a0f14); border-bottom:1px solid var(--border); padding:14px 20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.brand { display:flex; align-items:center; gap:10px; font-weight:700; font-size:20px; }
+.brand .dot { width:12px; height:12px; border-radius:50%; background:var(--red); box-shadow:0 0 15px var(--red); animation:pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+.brand .name { background:linear-gradient(90deg, var(--red-soft), var(--red)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.creator { font-size:12px; color:var(--muted); }
+.creator b { color:var(--red-soft); }
+.wrap { max-width:900px; margin:0 auto; padding:20px; }
+.hero { text-align:center; padding:20px 10px; }
+.hero h1 { font-size:30px; margin-bottom:8px; background:linear-gradient(90deg, var(--red-soft), var(--red)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+.hero p { color:var(--muted); font-size:14px; }
+.builder-box { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:20px; margin-bottom:20px; }
+.builder-box textarea { width:100%; min-height:120px; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; color:var(--text); font-size:15px; font-family:inherit; resize:vertical; outline:none; }
+.builder-box textarea:focus { border-color:var(--red); }
+.quick-ideas { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+.idea { padding:7px 14px; background:var(--bg); border:1px solid var(--border); border-radius:20px; font-size:12px; color:var(--muted); cursor:pointer; font-family:inherit; }
+.idea:hover { border-color:var(--red); color:var(--red-soft); }
+.btn-main { width:100%; padding:16px; background:linear-gradient(135deg, var(--red), #a01020); border:none; color:#fff; font-size:17px; font-weight:700; border-radius:12px; cursor:pointer; font-family:inherit; }
+.btn-main:disabled { opacity:0.5; cursor:not-allowed; }
+.steps { margin:20px 0; display:flex; flex-direction:column; gap:8px; }
+.step { display:flex; align-items:center; gap:12px; padding:12px 16px; background:var(--panel); border:1px solid var(--border); border-radius:12px; font-size:14px; opacity:0.45; transition:all 0.3s; }
+.step.active { opacity:1; border-color:var(--red); }
+.step.done { opacity:1; border-color:var(--green); }
+.step .icon { font-size:20px; }
+.step .label { flex:1; }
+.step .status { font-size:12px; color:var(--muted); }
+.step.done .status { color:var(--green); }
+.step.active .status { color:var(--red-soft); }
+.result { background:var(--panel); border:1px solid var(--border); border-radius:18px; padding:20px; margin-top:20px; display:none; }
+.result.show { display:block; }
+.result h3 { color:var(--green); margin-bottom:12px; }
+.actions { display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.actions button { padding:10px 16px; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:8px; cursor:pointer; font-family:inherit; font-size:13px; }
+.actions button:hover { border-color:var(--red); color:var(--red-soft); }
+.actions .primary { background:var(--green); color:#000; border-color:var(--green); font-weight:600; }
+.preview-frame { width:100%; height:500px; border:1px solid var(--border); border-radius:12px; background:#fff; }
+.code-view { background:var(--code-bg); border:1px solid #333; border-radius:10px; padding:14px; max-height:500px; overflow:auto; direction:ltr; font-family:'Consolas', monospace; font-size:12px; color:#f0e0e2; white-space:pre; }
+.tabs { display:flex; gap:4px; margin-bottom:12px; }
+.tab { padding:8px 16px; background:var(--panel); border:1px solid var(--border); border-radius:8px; color:var(--muted); cursor:pointer; font-family:inherit; font-size:13px; }
+.tab.active { background:var(--red); color:#fff; border-color:var(--red); }
+.log { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:12px; margin-top:12px; font-family:'Consolas', monospace; font-size:12px; color:var(--muted); max-height:150px; overflow-y:auto; }
+.log div { margin-bottom:4px; }
+.log .ok { color:var(--green); }
+.log .err { color:var(--red-soft); }
+.log .info { color:var(--blue); }
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <span class="dot"></span>
+        <span class="name">WORM Builder</span>
+    </div>
+    <div class="creator">👨‍💻 <b>c3_w2</b> | Creator: <b>SPYDE</b></div>
+</header>
+
+<div class="wrap">
+    <div class="hero">
+        <h1>🕷️ WORM Builder</h1>
+        <p>اكتب فكرة → WORM يبني الموقع → احفظه بضغطة</p>
+    </div>
+
+    <div class="builder-box">
+        <textarea id="prompt" placeholder="مثال: موقع شخصي بتصميم أزرق داكن، فيه قسم عني، خدماتي، ونموذج تواصل..."></textarea>
+        <div class="quick-ideas">
+            <button class="idea" onclick="setPrompt('موقع شخصي بتصميم أزرق داكن مع قسم عني وخدماتي ونموذج تواصل')">👤 موقع شخصي</button>
+            <button class="idea" onclick="setPrompt('متجر إلكتروني بسيط لبيع الأكواد مع سلة مشتريات')">🛒 متجر</button>
+            <button class="idea" onclick="setPrompt('صفحة هبوط لمنتج SaaS بتصميم عصري')">🚀 صفحة هبوط</button>
+            <button class="idea" onclick="setPrompt('لعبة XO بتصميم نيون')">🎮 لعبة XO</button>
+            <button class="idea" onclick="setPrompt('موقع أذكار بتصميم إسلامي أنيق')">🕌 موقع أذكار</button>
+        </div>
+        <button class="btn-main" id="buildBtn" onclick="buildProject()">🕷️ ابنِ الموقع الآن</button>
+    </div>
+
+    <div class="steps" id="steps">
+        <div class="step" id="step-plan"><span class="icon">🧠</span><span class="label">Planner — تخطيط</span><span class="status" id="st-plan">في الانتظار</span></div>
+        <div class="step" id="step-code"><span class="icon">💻</span><span class="label">Coder — كتابة الكود</span><span class="status" id="st-code">في الانتظار</span></div>
+        <div class="step" id="step-review"><span class="icon">🔍</span><span class="label">Reviewer — مراجعة</span><span class="status" id="st-review">في الانتظار</span></div>
+    </div>
+
+    <div class="log" id="log"></div>
+
+    <div class="result" id="result">
+        <h3>✅ الموقع جاهز!</h3>
+        <div class="actions">
+            <button class="primary" onclick="downloadHTML()">📥 تحميل index.html</button>
+            <button onclick="openInNewTab()">🔗 فتح في تبويب جديد</button>
+            <button onclick="copyCode()">📋 نسخ الكود</button>
+        </div>
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('preview', this)">👁️ معاينة</button>
+            <button class="tab" onclick="showTab('code', this)">💻 الكود</button>
+        </div>
+        <iframe class="preview-frame" id="preview"></iframe>
+        <div class="code-view" id="codeView" style="display:none"></div>
+    </div>
+</div>
+
+<script>
+const API = "https://prexzyapis.com";
+const PROXIES = ["", "https://api.allorigins.win/raw?url=", "https://corsproxy.io/?", "https://api.codetabs.com/v1/proxy?quest="];
+const MODELS = {
+    planner: ["/ai/deepseek-v4-1-flash?text=", "/ai/glm-5-3?text=", "/ai/gemma-4-31b?text="],
+    coder: ["/ai/deepseek-v4-1-flash?text=", "/ai/gemma-4-31b?text=", "/ai/jemini?prompt="],
+    reviewer: ["/ai/glm-5-3?text=", "/ai/deepseek-v4-1-flash?text=", "/ai/chatpro?prompt="]
+};
+let builtCode = "";
+
+function log(msg, cls = "info") {
+    const el = document.getElementById("log");
+    const d = document.createElement("div");
+    d.className = cls;
+    d.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+    console.log(`[WORM] ${msg}`);
+}
+function setPrompt(t) { document.getElementById("prompt").value = t; }
+function updateStep(id, status, done) {
+    const step = document.getElementById("step-" + id);
+    step.classList.remove("active", "done");
+    if (done) step.classList.add("done"); else step.classList.add("active");
+    document.getElementById("st-" + id).textContent = status;
+}
+function extractHtml(text) {
+    const m = text.match(/```html\n?([\s\S]*?)```/) || text.match(/```\n?([\s\S]*?)```/);
+    if (m) return m[1].trim();
+    if (text.includes("<!DOCTYPE") || text.includes("<html")) return text;
+    return null;
+}
+
+async function callAI(prompt, modelList) {
+    for (const endpoint of modelList) {
+        const target = `${API}${endpoint}${encodeURIComponent(prompt)}`;
+        for (const proxy of PROXIES) {
+            try {
+                const url = proxy ? `${proxy}${encodeURIComponent(target)}` : target;
+                const res = await fetch(url);
+                if (!res.ok) continue;
+                const text = await res.text();
+                let data;
+                try { data = JSON.parse(text); } catch { continue; }
+                const r = data?.data?.response || data?.response || data?.reply || data?.message || data?.content || data?.text || data?.result || null;
+                if (r) return r;
+            } catch (e) { continue; }
+        }
+    }
+    throw new Error("فشلت كل المحاولات (CORS أو API)");
+}
+
+async function buildProject() {
+    const prompt = document.getElementById("prompt").value.trim();
+    if (!prompt) return alert("اكتب وصف المشروع أولاً");
+    document.getElementById("buildBtn").disabled = true;
+    document.getElementById("result").classList.remove("show");
+    document.getElementById("log").innerHTML = "";
+    ["plan", "code", "review"].forEach(s => {
+        document.getElementById("step-" + s).classList.remove("active", "done");
+        document.getElementById("st-" + s).textContent = "في الانتظار";
+    });
+    try {
+        updateStep("plan", "جاري التخطيط...", false);
+        log("🧠 Planner: تحليل الفكرة...");
+        const plan = await callAI(`أنت Planner. حلل هذه الفكرة وحدد: الاسم، الأقسام، الألوان، الميزات.\n\nالفكرة: ${prompt}\n\nأعطني خطة موجزة (5 أسطر).`, MODELS.planner);
+        updateStep("plan", "تم", true);
+        log("✅ Planner انتهى", "ok");
+
+        updateStep("code", "جاري كتابة الكود...", false);
+        log("💻 Coder: كتابة الكود...");
+        const codeRaw = await callAI(`أنت Coder. اكتب موقع HTML كامل في ملف واحد (HTML + CSS + JS مدمج) يستخدم Tailwind CSS.\n\nالخطة:\n${plan}\n\nالمطلوب: ${prompt}\n\nمهم:\n- كود HTML كامل (بدأ بـ <!DOCTYPE html>)\n- Tailwind CDN\n- تصميم احترافي ومتجاوب\n- أرسل الكود فقط داخل \`\`\`html`, MODELS.coder);
+        const html = extractHtml(codeRaw);
+        if (!html) throw new Error("لم يتم استلام HTML صالح");
+        builtCode = html;
+        updateStep("code", "تم", true);
+        log(`✅ Coder انتهى (${html.length} حرف)`, "ok");
+
+        updateStep("review", "جاري المراجعة...", false);
+        log("🔍 Reviewer: مراجعة الكود...");
+        try {
+            const review = await callAI(`أنت Reviewer. راجع هذا الكود وأصلح الأخطاء إن وجدت. أرسل النسخة النهائية فقط داخل \`\`\`html:\n\n${builtCode}`, MODELS.reviewer);
+            const reviewed = extractHtml(review);
+            if (reviewed && reviewed.length > 500) builtCode = reviewed;
+            updateStep("review", "تم", true);
+            log("✅ Reviewer انتهى", "ok");
+        } catch (e) {
+            updateStep("review", "تخطي", true);
+            log("⚠️ Reviewer فشل — نستخدم النسخة الأصلية", "err");
+        }
+        showResult();
+    } catch (e) {
+        log(`❌ خطأ: ${e.message}`, "err");
+        alert("خطأ: " + e.message);
+    } finally {
+        document.getElementById("buildBtn").disabled = false;
+    }
+}
+
+function showResult() {
+    document.getElementById("result").classList.add("show");
+    document.getElementById("preview").srcdoc = builtCode;
+    document.getElementById("codeView").textContent = builtCode;
+    showTab("preview", document.querySelector(".tab"));
+    log("🎉 الموقع جاهز!", "ok");
+}
+function downloadHTML() {
+    const blob = new Blob([builtCode], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "index.html";
+    a.click();
+}
+function openInNewTab() {
+    const w = window.open();
+    w.document.write(builtCode);
+    w.document.close();
+}
+function copyCode() { navigator.clipboard.writeText(builtCode).then(() => alert("✅ تم النسخ")); }
+function showTab(tab, btn) {
+    document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("preview").style.display = tab === "preview" ? "block" : "none";
+    document.getElementById("codeView").style.display = tab === "code" ? "block" : "none";
+}
+
+log("🕷️ WORM Builder جاهز", "info");
+</script>
+</body>
+</html>
